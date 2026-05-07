@@ -250,13 +250,6 @@ const buildMenuContent = (menuData, navEl) => {
       // inner accordions (category headings) must never touch disable-scroll
       if (desktopMQ.matches && menuEl.classList.contains(`${blockClass}__main-nav-item`)) {
         document.body.classList[isExpanded ? 'add' : 'remove']('disable-scroll');
-        document.querySelectorAll('footer, main').forEach((elmt) => {
-          if (isExpanded) {
-            elmt.setAttribute('inert', 'inert');
-          } else {
-            elmt.removeAttribute('inert');
-          }
-        });
       }
     };
     // creating overview link - visible only on mobile
