@@ -208,6 +208,16 @@ const optimiseImage = (picture) => {
   picture.replaceWith(newPicture);
 };
 
+const setPageContentInert = (isInert) => {
+  document.querySelectorAll('main, footer').forEach((el) => {
+    if (isInert) {
+      el.setAttribute('inert', 'inert');
+    } else {
+      el.removeAttribute('inert');
+    }
+  });
+};
+
 const buildMenuContent = (menuData, navEl) => {
   menuData.querySelectorAll('picture').forEach(optimiseImage);
 
@@ -245,15 +255,13 @@ const buildMenuContent = (menuData, navEl) => {
           });
       }
 
-      // disabling scroll when menu is open
-      document.body.classList[isExpanded ? 'add' : 'remove']('disable-scroll');
-      document.querySelectorAll('footer, main').forEach((elmt) => {
-        if (isExpanded) {
-          elmt.setAttribute('inert', 'inert');
-        } else {
-          elmt.removeAttribute('inert');
-        }
-      });
+      // disabling scroll when menu is open - only for top-level nav items on desktop
+      // on mobile the hamburger handler manages disable-scroll exclusively
+      // inner accordions (category headings) must never touch disable-scroll
+      if (desktopMQ.matches && menuEl.classList.contains(`${blockClass}__main-nav-item`)) {
+        document.body.classList[isExpanded ? 'add' : 'remove']('disable-scroll');
+        setPageContentInert(isExpanded);
+      }
     };
     // creating overview link - visible only on mobile
     createOverviewLink(tabName, accordionContentWrapper);
@@ -376,7 +384,7 @@ export default async function decorate(block) {
       el.querySelector(':scope [aria-expanded="true"]').setAttribute('aria-expanded', false);
     });
     document.body.classList.remove('disable-scroll');
-    document.querySelectorAll('footer, main').forEach((el) => el.removeAttribute('inert'));
+    setPageContentInert(false);
     setAriaForMenu(false);
   };
 
@@ -384,6 +392,7 @@ export default async function decorate(block) {
   navContent.querySelector(`.${blockClass}__hamburger-menu`)?.addEventListener('click', () => {
     block.classList.add(`${blockClass}--menu-open`, `${blockClass}--hamburger-open`);
     document.body.classList.add('disable-scroll');
+    setPageContentInert(true);
 
     setAriaForMenu(true);
   });
